@@ -1,0 +1,1442 @@
+// mapa-centros.component.scss
+
+.app-header {
+  background: linear-gradient(135deg, #1e9bd7 0%, #17a2b8 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  height: 48px;
+
+  .header-content {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+    
+    .logo {
+      flex-shrink: 0;
+      color: white;
+      text-decoration: none;
+      font-size: 1.1em;
+      font-weight: 600;
+    }
+    
+    .nav-link {
+      color: white;
+      text-decoration: none;
+      font-size: 0.95em;
+      padding: 0.3rem 0.8rem;
+      border-radius: 4px;
+      transition: background 0.2s;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.15);
+      }
+    }
+  }
+}
+
+.language-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  margin-right: 20px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.lang-btn {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: white;
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  
+  &:hover {
+    text-decoration: underline;
+  }
+  
+  &.active {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+}
+
+.lang-separator {
+  color: rgba(255, 255, 255, 0.6);
+  font-weight: 400;
+  user-select: none;
+}
+
+.mapa-centros-container {
+  display: flex;
+  flex-direction: row;
+  height: calc(100vh - 48px);
+  width: 100vw;
+
+  .sidebar {
+    width: 360px;
+    min-width: 260px;
+    max-width: 420px;
+    background: #fff;
+    border-right: 1px solid #eaeaea;
+    padding: 18px 16px 12px 18px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+
+    .filters {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 18px;
+
+      select {
+        padding: 7px;
+        font-size: 15px;
+        border-radius: 5px;
+        border: 1px solid #d4d4d4;
+        background-color: #f4f4f4;
+        cursor: pointer;
+        transition: border-color 0.2s;
+
+        &:hover:not(:disabled) {
+          border-color: #17a2b8;
+        }
+
+        &:focus {
+          outline: none;
+          border-color: #17a2b8;
+          box-shadow: 0 0 0 3px rgba(23, 162, 184, 0.1);
+        }
+
+        &:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+      }
+
+      .btn-limpiar {
+        padding: 10px;
+        font-size: 15px;
+        font-weight: 600;
+        border-radius: 5px;
+        border: none;
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        color: white;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-top: 8px;
+
+        &:hover {
+          background: linear-gradient(135deg, #c82333 0%, #bd2130 100%);
+          transform: translateY(-1px);
+          box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+        }
+
+        &:active {
+          transform: translateY(0);
+        }
+      }
+    }
+  }
+
+  .main-map {
+    flex-grow: 1;
+    width: calc(100vw - 360px);
+    height: calc(100vh - 48px);
+    position: relative;
+  
+    #map {
+      width: 100%;
+      height: 100%;
+      min-height: 480px;
+      min-width: 480px;
+      box-sizing: border-box;
+      display: block;
+    }
+  
+    .ol-popup {
+      position: absolute !important;
+      background-color: white;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      border-radius: 12px;
+      padding: 0;
+      min-width: 420px;
+      max-width: 500px;
+      max-height: 600px;
+      display: flex;
+      flex-direction: column;
+      z-index: 10000;
+      overflow: visible;
+      pointer-events: auto;
+  
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 0;
+        border-left: 10px solid transparent;
+        border-right: 10px solid transparent;
+        border-top: 10px solid white;
+      }
+
+      &.popup-centered {
+        left: 50% !important;
+        top: 50% !important;
+        transform: translate(-50%, -50%) !important;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.25);
+  
+        &::after {
+          display: none !important;
+        }
+      }
+
+      .popup-content {
+        max-height: calc(100vh - 200px);
+      }
+    }
+
+    .popup-closer {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: rgba(0, 0, 0, 0.5);
+      color: white;
+      border-radius: 50%;
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+      z-index: 10;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+  
+      &:hover {
+        background: rgba(0, 0, 0, 0.7);
+        transform: scale(1.1);
+      }
+    }
+
+    .popup-header {
+      position: relative;
+      height: 160px;
+      min-height: 160px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #1e9bd7 0%, #17a2b8 100%);
+      display: flex;
+      align-items: center;
+      padding: 20px;
+      gap: 20px;
+      border-radius: 12px 12px 0 0;
+  
+      .centro-imagen {
+        width: 120px;
+        height: 120px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 3px solid white;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        cursor: pointer;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        position: relative;
+        z-index: 1;
+        flex-shrink: 0;
+        
+        &:hover {
+          transform: scale(2.5);
+          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+          z-index: 9999;
+        }
+      }
+
+      .centro-info-header {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+
+        .centro-codigo {
+          font-size: 0.85em;
+          color: rgba(255, 255, 255, 0.9);
+          font-weight: 500;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+
+        .centro-nombre {
+          font-size: 1.3em;
+          font-weight: 700;
+          color: white;
+          margin: 0;
+          line-height: 1.3;
+          text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+          word-wrap: break-word;
+        }
+      }
+    }
+
+    .popup-tabs {
+      display: flex;
+      background: #f8f9fa;
+      border-bottom: 2px solid #e9ecef;
+      overflow-x: auto;
+      overflow-y: hidden;
+      flex-shrink: 0;
+      min-height: 48px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+  
+      .tab-button {
+        flex: 1;
+        padding: 12px 16px;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        font-size: 0.9em;
+        font-weight: 500;
+        color: #6c757d;
+        transition: all 0.3s;
+        white-space: nowrap;
+        position: relative;
+  
+        &:hover {
+          background: rgba(23, 162, 184, 0.1);
+          color: #17a2b8;
+        }
+  
+        &.active {
+          color: #17a2b8;
+          font-weight: 600;
+  
+          &::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #17a2b8;
+          }
+        }
+      }
+    }
+
+    .popup-content {
+      padding: 20px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      min-height: 200px;
+      max-height: 400px;
+      height: auto;
+      flex: 1 1 auto;
+  
+      .tab-panel {
+        animation: fadeIn 0.3s ease-in;
+      }
+
+      .info-row {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 8px 0;
+        border-bottom: 1px solid #f0f0f0;
+
+        &:last-child {
+          border-bottom: none;
+        }
+
+        strong {
+          font-size: 0.85em;
+          color: #6c757d;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+
+        span,
+        a {
+          font-size: 0.95em;
+          color: #333;
+        }
+
+        a {
+          color: #17a2b8;
+          text-decoration: none;
+          transition: color 0.2s;
+
+          &:hover {
+            color: #138496;
+            text-decoration: underline;
+          }
+        }
+      }
+
+      .oferta-resumen {
+        h4 {
+          margin: 0 0 16px 0;
+          font-size: 1.2em;
+          color: #333;
+          font-weight: 600;
+        }
+
+        .stats-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 12px;
+          margin-bottom: 20px;
+
+          .stat-item {
+            background: linear-gradient(135deg, #1e9bd7 0%, #17a2b8 100%);
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 2px 8px rgba(23, 162, 184, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+
+            .stat-number {
+              display: block;
+              font-size: 2em;
+              font-weight: 700;
+              margin-bottom: 4px;
+              transition: transform 0.2s ease;
+            }
+
+            .stat-label {
+              display: block;
+              font-size: 0.85em;
+              opacity: 0.9;
+            }
+
+            &.clickable {
+              cursor: pointer;
+
+              &:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 6px 16px rgba(23, 162, 184, 0.4);
+                background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+
+                .stat-number {
+                  transform: scale(1.15);
+                }
+
+                &::before {
+                  content: '';
+                  position: absolute;
+                  top: 0;
+                  left: -100%;
+                  width: 100%;
+                  height: 100%;
+                  background: linear-gradient(90deg,
+                      transparent,
+                      rgba(255, 255, 255, 0.3),
+                      transparent);
+                  animation: shine 0.6s;
+                }
+              }
+
+              &:active {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(23, 162, 184, 0.35);
+              }
+
+              &::after {
+                content: '→';
+                position: absolute;
+                right: 8px;
+                bottom: 8px;
+                font-size: 1.2em;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+              }
+
+              &:hover::after {
+                opacity: 0.7;
+              }
+            }
+
+            &:not(.clickable) {
+              opacity: 0.5;
+              cursor: not-allowed;
+              background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+              box-shadow: 0 2px 8px rgba(127, 140, 141, 0.2);
+
+              &:hover {
+                transform: none;
+              }
+            }
+          }
+        }
+
+        .familias-ofertadas {
+          margin-top: 20px;
+          padding-top: 16px;
+          border-top: 1px solid #e0e0e0;
+
+          strong {
+            display: block;
+            margin-bottom: 10px;
+            color: #555;
+            font-size: 0.95em;
+          }
+
+          .familias-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+
+            .familia-chip {
+              background: #e3f2fd;
+              color: #1976d2;
+              padding: 6px 12px;
+              border-radius: 16px;
+              font-size: 0.85em;
+              border: 1px solid #bbdefb;
+              transition: all 0.2s ease;
+
+              &:hover {
+                background: #bbdefb;
+                transform: translateY(-1px);
+              }
+            }
+          }
+        }
+      }
+
+      .ciclos-list {
+        .empty-state {
+          text-align: center;
+          padding: 40px 20px;
+          color: #6c757d;
+
+          p {
+            margin: 0;
+            font-size: 1em;
+          }
+        }
+
+        .ciclo-card {
+          background: #f8f9fa;
+          border-radius: 8px;
+          padding: 16px;
+          margin-bottom: 12px;
+          border-left: 4px solid #17a2b8;
+          transition: all 0.3s;
+
+          &:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+          }
+
+          .ciclo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+
+            .ciclo-abr {
+              background: #17a2b8;
+              color: white;
+              padding: 4px 12px;
+              border-radius: 4px;
+              font-weight: 600;
+              font-size: 0.85em;
+            }
+
+            .ciclo-modalidad {
+              padding: 4px 10px;
+              border-radius: 4px;
+              font-size: 0.8em;
+              font-weight: 500;
+
+              &.modalidad-presencial {
+                background: #d4edda;
+                color: #155724;
+              }
+
+              &.modalidad-dual {
+                background: #fff3cd;
+                color: #856404;
+              }
+
+              &.modalidad-distancia {
+                background: #d1ecf1;
+                color: #0c5460;
+              }
+            }
+          }
+
+          .ciclo-nombre {
+            margin: 8px 0 4px 0;
+            font-size: 1em;
+            font-weight: 600;
+            color: #333;
+          }
+
+          .ciclo-nombre-euskera {
+            margin: 0 0 12px 0;
+            font-size: 0.9em;
+            color: #6c757d;
+            font-style: italic;
+          }
+
+          .ciclo-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 1px solid #dee2e6;
+            margin-top: 12px;
+
+            .ciclo-familia {
+              font-size: 0.85em;
+              color: #6c757d;
+              font-weight: 500;
+            }
+
+            .ciclo-duracion {
+              background: #6c757d;
+              color: white;
+              padding: 4px 8px;
+              border-radius: 4px;
+              font-size: 0.8em;
+              font-weight: 600;
+            }
+          }
+
+          .ciclo-idiomas {
+            display: flex;
+            gap: 6px;
+            margin-top: 10px;
+
+            .idioma-badge {
+              background: #007bff;
+              color: white;
+              padding: 3px 8px;
+              border-radius: 3px;
+              font-size: 0.75em;
+              font-weight: 600;
+            }
+          }
+
+          .ciclo-actions {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            justify-content: flex-end;
+
+            .btn-dcb {
+              display: inline-flex;
+              align-items: center;
+              gap: 6px;
+              padding: 6px 12px;
+              background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+              color: white;
+              border: none;
+              border-radius: 5px;
+              font-size: 0.85em;
+              font-weight: 600;
+              cursor: pointer;
+              transition: all 0.3s;
+              text-decoration: none;
+
+              svg {
+                flex-shrink: 0;
+              }
+
+              &:hover {
+                background: linear-gradient(135deg, #138496 0%, #117a8b 100%);
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(23, 162, 184, 0.3);
+              }
+
+              &:active {
+                transform: translateY(0);
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+.map-tooltip {
+  position: fixed !important;
+  background-color: #FFD700 !important;
+  color: #000000 !important;
+  padding: 10px 16px !important;
+  border-radius: 7px !important;
+  max-width: 340px;
+  min-width: 200px;
+  font-size: 0.98em;
+  font-weight: 500;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+  pointer-events: none !important;
+  z-index: 50000 !important;
+  white-space: normal;
+  line-height: 1.35;
+  display: block !important;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100000;
+  animation: fadeInModal 0.2s ease;
+  backdrop-filter: blur(3px);
+
+  .modal-advertencia {
+    background: white;
+    border-radius: 16px;
+    padding: 32px;
+    max-width: 520px;
+    width: 90%;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    text-align: center;
+    animation: slideDown 0.3s ease;
+    position: relative;
+
+    .modal-icon {
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: center;
+      
+      svg {
+        filter: drop-shadow(0 4px 8px rgba(220, 53, 69, 0.2));
+      }
+    }
+
+    h3 {
+      margin: 0 0 16px 0;
+      font-size: 1.5em;
+      font-weight: 700;
+      color: #dc3545;
+    }
+
+    p {
+      margin: 0 0 24px 0;
+      font-size: 1em;
+      color: #555;
+      line-height: 1.6;
+      white-space: pre-line;
+      text-align: left;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+
+      button {
+        flex: 1;
+        min-width: 140px;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-size: 0.95em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+
+        svg {
+          flex-shrink: 0;
+        }
+      }
+
+      .btn-limpiar-modal {
+        background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(23, 162, 184, 0.3);
+
+        &:hover {
+          background: linear-gradient(135deg, #138496 0%, #117a8b 100%);
+          transform: translateY(-2px);
+          box-shadow: 0 6px 16px rgba(23, 162, 184, 0.4);
+        }
+
+        &:active {
+          transform: translateY(0);
+        }
+      }
+
+      .btn-cerrar-modal {
+        background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+
+        &:hover {
+          background: linear-gradient(135deg, #5a6268 0%, #545b62 100%);
+          transform: translateY(-2px);
+          box-shadow: 0 6px 16px rgba(108, 117, 125, 0.4);
+        }
+
+        &:active {
+          transform: translateY(0);
+        }
+      }
+    }
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shine {
+  0% {
+    left: -100%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+@keyframes fadeInModal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-30px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+::ng-deep .snackbar-info {
+  background-color: #2196F3;
+  color: white;
+
+  .mat-simple-snackbar {
+    color: white;
+  }
+
+  .mat-simple-snackbar-action {
+    color: #FFD740;
+  }
+}
+
+::ng-deep .snackbar-error {
+  background-color: #dc3545 !important;
+  color: white !important;
+  border-radius: 0 !important;
+
+  .mat-simple-snackbar {
+    color: white !important;
+  }
+
+  .mat-simple-snackbar-action {
+    color: #FFD740 !important;
+  }
+
+  .mdc-snackbar__surface,
+  .mat-mdc-snack-bar-container {
+    background-color: #dc3545 !important;
+    border-radius: 0 !important;
+  }
+}
+
+// ============================================
+// 🎯 RESPONSIVE DESIGN - MOBILE FIRST
+// ============================================
+
+@media (max-width: 1024px) and (min-width: 769px) {
+  .sidebar {
+    width: 300px;
+    min-width: 280px;
+  }
+
+  .main-map {
+    width: calc(100vw - 300px);
+  }
+
+  .ol-popup {
+    min-width: 360px;
+    max-width: 420px;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-header {
+    height: 56px;
+    padding: 0.5rem 1rem;
+
+    .header-content {
+      gap: 0.5rem;
+
+      .logo {
+        font-size: 0.95em;
+        max-width: 180px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .nav-link {
+        font-size: 0.85em;
+        padding: 0.25rem 0.6rem;
+      }
+    }
+
+    .language-selector {
+      margin-left: auto;
+      margin-right: 10px;
+      gap: 6px;
+    }
+
+    .lang-btn {
+      font-size: 13px;
+    }
+  }
+
+  .mapa-centros-container {
+    flex-direction: column;
+    height: calc(100vh - 56px);
+
+    .sidebar {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      max-height: 40vh;
+      overflow-y: auto;
+      border-right: none;
+      border-bottom: 2px solid #e0e0e0;
+      padding: 12px 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+      .filters {
+        gap: 10px;
+        margin-bottom: 12px;
+
+        select {
+          padding: 10px 8px;
+          font-size: 14px;
+        }
+
+        .btn-limpiar {
+          padding: 10px;
+          font-size: 14px;
+          margin-top: 6px;
+        }
+      }
+    }
+
+    .main-map {
+      width: 100%;
+      height: 60vh;
+      min-height: 400px;
+
+      #map {
+        width: 100%;
+        height: 100%;
+        min-height: 400px;
+      }
+
+      .ol-popup {
+        min-width: 90vw;
+        max-width: 95vw;
+        max-height: 85vh;
+        
+        &.popup-centered {
+          left: 50% !important;
+          top: 50% !important;
+          transform: translate(-50%, -50%) !important;
+        }
+
+        .popup-header {
+          height: auto;
+          min-height: 140px;
+          padding: 16px;
+          flex-direction: column;
+          gap: 12px;
+
+          .centro-imagen {
+            width: 100px;
+            height: 100px;
+            align-self: center;
+
+            &:hover {
+              transform: scale(2);
+            }
+          }
+
+          .centro-info-header {
+            text-align: center;
+
+            .centro-codigo {
+              font-size: 0.8em;
+            }
+
+            .centro-nombre {
+              font-size: 1.1em;
+            }
+          }
+        }
+
+        .popup-tabs {
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: thin;
+
+          &::-webkit-scrollbar {
+            height: 4px;
+          }
+
+          &::-webkit-scrollbar-thumb {
+            background: #17a2b8;
+            border-radius: 2px;
+          }
+
+          .tab-button {
+            flex-shrink: 0;
+            min-width: max-content;
+            padding: 10px 14px;
+            font-size: 0.85em;
+          }
+        }
+
+        .popup-content {
+          max-height: calc(85vh - 240px);
+          padding: 16px;
+
+          .info-row {
+            padding: 10px 0;
+            
+            strong {
+              font-size: 0.8em;
+            }
+
+            span, a {
+              font-size: 0.9em;
+            }
+          }
+
+          .oferta-resumen {
+            .stats-grid {
+              grid-template-columns: repeat(3, 1fr);
+              gap: 8px;
+
+              .stat-item {
+                padding: 12px 8px;
+
+                .stat-number {
+                  font-size: 1.5em;
+                }
+
+                .stat-label {
+                  font-size: 0.75em;
+                }
+              }
+            }
+
+            .familias-chips {
+              .familia-chip {
+                font-size: 0.8em;
+                padding: 5px 10px;
+              }
+            }
+          }
+
+          .ciclos-list .ciclo-card {
+            padding: 12px;
+            margin-bottom: 10px;
+
+            .ciclo-header {
+              flex-wrap: wrap;
+              gap: 6px;
+
+              .ciclo-abr {
+                font-size: 0.8em;
+                padding: 3px 10px;
+              }
+
+              .ciclo-modalidad {
+                font-size: 0.75em;
+                padding: 3px 8px;
+              }
+            }
+
+            .ciclo-nombre {
+              font-size: 0.95em;
+              margin: 6px 0 3px 0;
+            }
+
+            .ciclo-nombre-euskera {
+              font-size: 0.85em;
+              margin: 0 0 10px 0;
+            }
+
+            .ciclo-footer {
+              flex-direction: column;
+              align-items: flex-start;
+              gap: 6px;
+
+              .ciclo-familia {
+                font-size: 0.8em;
+              }
+
+              .ciclo-duracion {
+                font-size: 0.75em;
+                padding: 3px 6px;
+              }
+            }
+
+            .ciclo-idiomas {
+              margin-top: 8px;
+              gap: 4px;
+
+              .idioma-badge {
+                font-size: 0.7em;
+                padding: 2px 6px;
+              }
+            }
+
+            .ciclo-actions {
+              margin-top: 10px;
+              padding-top: 10px;
+
+              .btn-dcb {
+                padding: 8px 12px;
+                font-size: 0.8em;
+                width: 100%;
+                justify-content: center;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .map-tooltip {
+    max-width: 250px;
+    font-size: 0.9em;
+    padding: 8px 12px;
+  }
+
+  .modal-overlay {
+    padding: 10px;
+
+    .modal-advertencia {
+      padding: 20px;
+      max-width: 92%;
+      width: 92%;
+
+      .modal-icon svg {
+        width: 48px;
+        height: 48px;
+      }
+
+      h3 {
+        font-size: 1.25em;
+        margin-bottom: 12px;
+      }
+
+      p {
+        font-size: 0.9em;
+        margin-bottom: 20px;
+      }
+
+      .modal-actions {
+        flex-direction: column;
+        gap: 10px;
+
+        button {
+          width: 100%;
+          min-width: auto;
+          padding: 12px 20px;
+          font-size: 0.9em;
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .app-header {
+    height: 52px;
+    padding: 0.4rem 0.8rem;
+
+    .header-content {
+      gap: 0.4rem;
+
+      .logo {
+        font-size: 0.85em;
+        max-width: 140px;
+      }
+
+      .nav-link {
+        font-size: 0.8em;
+        padding: 0.2rem 0.5rem;
+      }
+    }
+
+    .language-selector {
+      margin-right: 5px;
+      gap: 5px;
+    }
+
+    .lang-btn {
+      font-size: 12px;
+    }
+  }
+
+  .mapa-centros-container {
+    height: calc(100vh - 52px);
+
+    .sidebar {
+      max-height: 35vh;
+      padding: 10px 12px;
+
+      .filters {
+        gap: 8px;
+
+        select {
+          padding: 9px 7px;
+          font-size: 13px;
+        }
+
+        .btn-limpiar {
+          padding: 9px;
+          font-size: 13px;
+        }
+      }
+    }
+
+    .main-map {
+      height: 65vh;
+
+      #map {
+        min-height: 350px;
+      }
+
+      .ol-popup {
+        min-width: 92vw;
+        max-width: 96vw;
+        max-height: 88vh;
+
+        .popup-header {
+          min-height: 120px;
+          padding: 14px;
+
+          .centro-imagen {
+            width: 80px;
+            height: 80px;
+
+            &:hover {
+              transform: scale(1.8);
+            }
+          }
+
+          .centro-info-header {
+            .centro-codigo {
+              font-size: 0.75em;
+            }
+
+            .centro-nombre {
+              font-size: 1em;
+            }
+          }
+        }
+
+        .popup-tabs .tab-button {
+          padding: 9px 12px;
+          font-size: 0.8em;
+        }
+
+        .popup-content {
+          max-height: calc(88vh - 220px);
+          padding: 14px;
+
+          .oferta-resumen {
+            h4 {
+              font-size: 1.1em;
+              margin-bottom: 12px;
+            }
+
+            .stats-grid {
+              gap: 6px;
+
+              .stat-item {
+                padding: 10px 6px;
+
+                .stat-number {
+                  font-size: 1.3em;
+                  margin-bottom: 2px;
+                }
+
+                .stat-label {
+                  font-size: 0.7em;
+                }
+              }
+            }
+          }
+
+          .ciclos-list .ciclo-card {
+            padding: 10px;
+
+            .ciclo-actions .btn-dcb {
+              padding: 7px 10px;
+              font-size: 0.75em;
+
+              svg {
+                width: 14px;
+                height: 14px;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 360px) {
+  .app-header {
+    height: 48px;
+    padding: 0.3rem 0.6rem;
+
+    .header-content .logo {
+      font-size: 0.8em;
+      max-width: 110px;
+    }
+  }
+
+  .mapa-centros-container {
+    height: calc(100vh - 48px);
+
+    .sidebar {
+      max-height: 32vh;
+    }
+
+    .main-map {
+      height: 68vh;
+    }
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .mapa-centros-container {
+    .sidebar {
+      max-height: 50vh;
+      overflow-y: auto;
+    }
+
+    .main-map {
+      height: 50vh;
+
+      .ol-popup {
+        max-height: 90vh;
+
+        .popup-content {
+          max-height: calc(90vh - 180px);
+        }
+      }
+    }
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  button, select, a, .tab-button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .ciclo-card:active {
+    background: #f0f0f0;
+  }
+
+  .stat-item.clickable:active {
+    transform: scale(0.98);
+  }
+
+  .popup-content, .sidebar {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+} 
+// ── Control de vista Callejero / Satélite ──────────────────
+.map-view-control {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  z-index: 1000;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+
+  .view-button {
+    display: flex;
+    align-items: center;
+    padding: 8px 16px;
+    background: #fff;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: #444;
+    transition: background 0.2s, color 0.2s;
+
+    &:hover { background: #f0f0f0; }
+
+    &.active {
+      background: #1a73e8;
+      color: #fff;
+    }
+  }
+}
